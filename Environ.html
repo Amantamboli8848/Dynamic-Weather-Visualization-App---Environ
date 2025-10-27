@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Storyboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            transition: background 1.5s ease;
+            overflow-x: hidden;
+        }
+
+        /* Default background (sunny) */
+        body {
+            background: linear-gradient(to bottom, #4fa0ff, #a6c8ff);
+        }
+
+        /* Weather-specific backgrounds */
+        body.sunny {
+            background: linear-gradient(to bottom, #4fa0ff, #a6c8ff);
+        }
+
+        body.cloudy {
+            background: linear-gradient(to bottom, #6d7b8d, #b0b7c3);
+        }
+
+        body.rainy {
+            background: linear-gradient(to bottom, #3a506b, #6d7b8d);
+        }
+
+        body.stormy {
+            background: linear-gradient(to bottom, #1c2541, #3a506b);
+        }
+
+        body.snowy {
+            background: linear-gradient(to bottom, #a8c0d1, #d4e4f1);
+        }
+
+        body.night {
+            background: linear-gradient(to bottom, #1a1a2e, #16213e);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            color: white;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-container input {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            width: 300px;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .search-container input:focus {
+            outline: none;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .search-container button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: #4fa0ff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-container button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .weather-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+            padding: 40px 0;
+            color: white;
+            text-align: center;
+        }
+
+        .temperature {
+            font-size: 6rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .weather-condition {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .location {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-details {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        .detail {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .detail i {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .quote-container {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-top: 40px;
+            max-width: 600px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .quote {
+            font-style: italic;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .author {
+            margin-top: 10px;
+            text-align: right;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+
+        /* Animation Elements */
+        .sun {
+            position: absolute;
+            top: 50px;
+            right: 100px;
+            width: 100px;
+            height: 100px;
+            background: #ffde59;
+            border-radius: 50%;
+            box-shadow: 0 0 50px #ffde59;
+            animation: pulse 4s infinite alternate;
+            z-index: -1;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 50px;
+            opacity: 0.8;
+            z-index: -1;
+        }
+
+        .cloud-1 {
+            width: 120px;
+            height: 40px;
+            top: 80px;
+            left: 10%;
+            animation: moveCloud 30s linear infinite;
+        }
+
+        .cloud-2 {
+            width: 150px;
+            height: 50px;
+            top: 150px;
+            left: 30%;
+            animation: moveCloud 40s linear infinite;
+        }
+
+        .cloud-3 {
+            width: 100px;
+            height: 35px;
+            top: 200px;
+            left: 60%;
+            animation: moveCloud 35s linear infinite;
+        }
+
+        @keyframes moveCloud {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 0 0 5px 5px;
+            z-index: -1;
+        }
+
+        .snow-flake {
+            position: absolute;
+            color: white;
+            font-size: 1.5rem;
+            opacity: 0.8;
+            z-index: -1;
+        }
+
+        .lightning {
+            position: absolute;
+            width: 4px;
+            height: 30px;
+            background: white;
+            opacity: 0;
+            z-index: -1;
+        }
+
+        .loading {
+            display: none;
+            font-size: 1.2rem;
+            margin-top: 20px;
+        }
+
+        .error-message {
+            display: none;
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid rgba(255, 0, 0, 0.5);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            max-width: 500px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .search-container input {
+                width: 200px;
+            }
+            
+            .temperature {
+                font-size: 4rem;
+            }
+            
+            .weather-condition {
+                font-size: 1.5rem;
+            }
+            
+            .weather-details {
+                gap: 20px;
+            }
+            
+            .sun {
+                width: 70px;
+                height: 70px;
+                right: 30px;
+                top: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .search-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .search-container input {
+                width: 100%;
+            }
+            
+            .temperature {
+                font-size: 3rem;
+            }
+            
+            .weather-details {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body class="sunny">
+    <div class="sun"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-cloud-sun"></i>
+                <span>Weather Storyboard</span>
+            </div>
+            <div class="search-container">
+                <input type="text" id="city-input" placeholder="Enter city name...">
+                <button id="search-btn"><i class="fas fa-search"></i> Search</button>
+            </div>
+        </header>
+        
+        <main class="weather-display">
+            <div class="temperature">--°C</div>
+            <div class="weather-condition">Search for a city</div>
+            <div class="location">
+                <i class="fas fa-map-marker-alt"></i>
+                <span id="location-text">Enter a city name above</span>
+            </div>
+            
+            <div class="weather-details">
+                <div class="detail">
+                    <i class="fas fa-wind"></i>
+                    <div class="detail-value">-- km/h</div>
+                    <div class="detail-label">Wind Speed</div>
+                </div>
+                <div class="detail">
+                    <i class="fas fa-tint"></i>
+                    <div class="detail-value">--%</div>
+                    <div class="detail-label">Humidity</div>
+                </div>
+                <div class="detail">
+                    <i class="fas fa-temperature-low"></i>
+                    <div class="detail-value">--°C</div>
+                    <div class="detail-label">Feels Like</div>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner fa-spin"></i> Loading weather data...
+            </div>
+            
+            <div class="error-message" id="error-message">
+                Could not fetch weather data. Please check the city name and try again.
+            </div>
+            
+            <div class="quote-container">
+                <div class="quote">"Search for a city to see weather-inspired quotes"</div>
+                <div class="author">- Weather Storyboard</div>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Weather Storyboard &copy; 2023 | Powered by OpenWeatherMap API</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const cityInput = document.getElementById('city-input');
+        const searchBtn = document.getElementById('search-btn');
+        const locationText = document.getElementById('location-text');
+        const temperatureEl = document.querySelector('.temperature');
+        const weatherConditionEl = document.querySelector('.weather-condition');
+        const body = document.body;
+        const loadingEl = document.getElementById('loading');
+        const errorMessageEl = document.getElementById('error-message');
+        
+        // API Configuration
+        const API_KEY = 'a38f93690fbff7a9f9de56cf4b0f40f8'; // Replace with your OpenWeatherMap API key
+        const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
+        
+        // Quotes for different weather conditions
+        const quotes = {
+            sunny: [
+                {quote: "The sun himself is weak when he first rises, and gathers strength and courage as the day gets on.", author: "Charles Dickens"},
+                {quote: "Keep your face to the sun and you will never see the shadows.", author: "Helen Keller"},
+                {quote: "Sunshine is the best medicine.", author: "Unknown"}
+            ],
+            cloudy: [
+                {quote: "Clouds come floating into my life, no longer to carry rain or usher storm, but to add color to my sunset sky.", author: "Rabindranath Tagore"},
+                {quote: "Every cloud has a silver lining.", author: "John Milton"},
+                {quote: "Nature is always hinting at us. It hints over and over again. And suddenly we take the hint.", author: "Robert Frost"}
+            ],
+            rainy: [
+                {quote: "The best thing one can do when it's raining is to let it rain.", author: "Henry Wadsworth Longfellow"},
+                {quote: "Life isn't about waiting for the storm to pass, it's about learning to dance in the rain.", author: "Vivian Greene"},
+                {quote: "Rain showers my spirit and waters my soul.", author: "Emily Logan Decens"}
+            ],
+            stormy: [
+                {quote: "Storms make trees take deeper roots.", author: "Dolly Parton"},
+                {quote: "There are some things you learn best in calm, and some in storm.", author: "Willa Cather"},
+                {quote: "The way I see it, if you want the rainbow, you gotta put up with the rain.", author: "Dolly Parton"}
+            ],
+            snowy: [
+                {quote: "A snow day literally and figuratively falls from the sky—unasked for—and seizes for a moment all the landscape.", author: "Andy Rooney"},
+                {quote: "To appreciate the beauty of a snowflake, it is necessary to stand out in the cold.", author: "Aristotle"},
+                {quote: "In the midst of winter, I found there was, within me, an invincible summer.", author: "Albert Camus"}
+            ],
+            night: [
+                {quote: "The night is the hardest time to be alive and 4am knows all my secrets.", author: "Poet"},
+                {quote: "The darker the night, the brighter the stars.", author: "Fyodor Dostoevsky"},
+                {quote: "Night is a world lit by itself.", author: "Antonio Porchia"}
+            ]
+        };
+
+        // Initialize the app
+        function initApp() {
+            // Add event listener for search button
+            searchBtn.addEventListener('click', handleSearch);
+            
+            // Add event listener for Enter key in input field
+            cityInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleSearch();
+                }
+            });
+            
+            // Load weather for a default city
+            fetchWeatherData('London');
+        }
+
+        // Handle search for a city
+        function handleSearch() {
+            const city = cityInput.value.trim();
+            if (city) {
+                fetchWeatherData(city);
+            } else {
+                showError('Please enter a city name.');
+            }
+        }
+
+        // Fetch weather data from API
+        async function fetchWeatherData(city) {
+            showLoading();
+            hideError();
+            
+            try {
+                const response = await fetch(`${BASE_URL}?q=${city}&appid=${API_KEY}&units=metric`);
+                
+                if (!response.ok) {
+                    throw new Error('City not found');
+                }
+                
+                const data = await response.json();
+                displayWeatherData(data);
+            } catch (error) {
+                console.error('Error fetching weather data:', error);
+                showError('Could not fetch weather data. Please check the city name and try again.');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Display weather data on the page
+        function displayWeatherData(data) {
+            // Extract data from API response
+            const cityName = data.name;
+            const country = data.sys.country;
+            const temperature = Math.round(data.main.temp);
+            const feelsLike = Math.round(data.main.feels_like);
+            const humidity = data.main.humidity;
+            const windSpeed = data.wind.speed;
+            const weatherCondition = data.weather[0].main;
+            const weatherDescription = data.weather[0].description;
+            const isDaytime = (data.dt > data.sys.sunrise && data.dt < data.sys.sunset);
+            
+            // Update text content
+            locationText.textContent = `${cityName}, ${country}`;
+            temperatureEl.textContent = `${temperature}°C`;
+            weatherConditionEl.textContent = weatherDescription;
+            
+            // Update weather details
+            document.querySelectorAll('.detail-value')[0].textContent = `${windSpeed} m/s`;
+            document.querySelectorAll('.detail-value')[1].textContent = `${humidity}%`;
+            document.querySelectorAll('.detail-value')[2].textContent = `${feelsLike}°C`;
+            
+            // Determine weather type for styling
+            const weatherType = determineWeatherType(weatherCondition, isDaytime);
+            
+            // Update background and animations based on weather type
+            updateBackgroundAndAnimations(weatherType);
+            
+            // Update quote
+            updateQuote(weatherType);
+            
+            // Clear input
+            cityInput.value = '';
+        }
+
+        // Determine weather type based on API data
+        function determineWeatherType(condition, isDaytime) {
+            condition = condition.toLowerCase();
+            
+            if (!isDaytime) return 'night';
+            if (condition.includes('clear')) return 'sunny';
+            if (condition.includes('cloud')) return 'cloudy';
+            if (condition.includes('rain') || condition.includes('drizzle')) return 'rainy';
+            if (condition.includes('thunderstorm')) return 'stormy';
+            if (condition.includes('snow')) return 'snowy';
+            
+            return 'sunny'; // default
+        }
+
+        // Update background and animations based on weather type
+        function updateBackgroundAndAnimations(weatherType) {
+            // Remove all weather classes
+            body.classList.remove('sunny', 'cloudy', 'rainy', 'stormy', 'snowy', 'night');
+            
+            // Add the new weather class
+            body.classList.add(weatherType);
+            
+            // Clear existing animations
+            clearAnimations();
+            
+            // Add animations based on weather type
+            switch(weatherType) {
+                case 'sunny':
+                    createSun();
+                    createClouds(3);
+                    break;
+                case 'cloudy':
+                    createClouds(5);
+                    break;
+                case 'rainy':
+                    createClouds(4);
+                    createRain();
+                    break;
+                case 'stormy':
+                    createClouds(6);
+                    createLightning();
+                    break;
+                case 'snowy':
+                    createSnow();
+                    break;
+                case 'night':
+                    createStars();
+                    break;
+            }
+        }
+
+        // Clear all weather animations
+        function clearAnimations() {
+            const elementsToRemove = document.querySelectorAll('.sun, .cloud, .rain-drop, .snow-flake, .lightning, .star');
+            elementsToRemove.forEach(el => el.remove());
+        }
+
+        // Create sun animation
+        function createSun() {
+            const sun = document.createElement('div');
+            sun.className = 'sun';
+            document.body.appendChild(sun);
+        }
+
+        // Create cloud animations
+        function createClouds(count) {
+            for (let i = 0; i < count; i++) {
+                const cloud = document.createElement('div');
+                cloud.className = `cloud cloud-${i+1}`;
+                // Randomize cloud properties
+                const width = 80 + Math.random() * 70;
+                const height = width / 3;
+                const top = 50 + Math.random() * 200;
+                const left = Math.random() * 20;
+                const animationDuration = 30 + Math.random() * 30;
+                
+                cloud.style.width = `${width}px`;
+                cloud.style.height = `${height}px`;
+                cloud.style.top = `${top}px`;
+                cloud.style.left = `${left}%`;
+                cloud.style.animationDuration = `${animationDuration}s`;
+                
+                document.body.appendChild(cloud);
+            }
+        }
+
+        // Create rain animation
+        function createRain() {
+            for (let i = 0; i < 60; i++) {
+                const rainDrop = document.createElement('div');
+                rainDrop.className = 'rain-drop';
+                
+                // Randomize properties
+                const left = Math.random() * 100;
+                const animationDelay = Math.random() * 5;
+                const animationDuration = 0.5 + Math.random() * 0.5;
+                
+                rainDrop.style.left = `${left}vw`;
+                rainDrop.style.animation = `fall ${animationDuration}s linear ${animationDelay}s infinite`;
+                
+                document.body.appendChild(rainDrop);
+            }
+            
+            // Add fall animation for rain
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    0% { transform: translateY(-100px); opacity: 1; }
+                    100% { transform: translateY(100vh); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Create lightning animation
+        function createLightning() {
+            setInterval(() => {
+                if (Math.random() > 0.7) {
+                    const lightning = document.createElement('div');
+                    lightning.className = 'lightning';
+                    
+                    // Random position
+                    const left = 20 + Math.random() * 60;
+                    const height = 50 + Math.random() * 100;
+                    
+                    lightning.style.left = `${left}vw`;
+                    lightning.style.height = `${height}px`;
+                    
+                    document.body.appendChild(lightning);
+                    
+                    // Flash animation
+                    setTimeout(() => {
+                        lightning.style.opacity = '0.9';
+                        setTimeout(() => {
+                            lightning.style.opacity = '0';
+                            setTimeout(() => {
+                                lightning.remove();
+                            }, 1000);
+                        }, 100);
+                    }, 100);
+                }
+            }, 3000);
+        }
+
+        // Create snow animation
+        function createSnow() {
+            for (let i = 0; i < 40; i++) {
+                const snowFlake = document.createElement('div');
+                snowFlake.className = 'snow-flake';
+                snowFlake.innerHTML = '❄';
+                
+                // Randomize properties
+                const left = Math.random() * 100;
+                const animationDelay = Math.random() * 5;
+                const animationDuration = 5 + Math.random() * 5;
+                const size = 0.5 + Math.random();
+                
+                snowFlake.style.left = `${left}vw`;
+                snowFlake.style.fontSize = `${size}rem`;
+                snowFlake.style.animation = `snowFall ${animationDuration}s linear ${animationDelay}s infinite`;
+                
+                document.body.appendChild(snowFlake);
+            }
+            
+            // Add snowFall animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes snowFall {
+                    0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+                    100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Create stars for night animation
+        function createStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.innerHTML = '★';
+                
+                // Randomize properties
+                const left = Math.random() * 100;
+                const top = Math.random() * 100;
+                const size = 0.2 + Math.random() * 0.8;
+                const opacity = 0.3 + Math.random() * 0.7;
+                const animationDuration = 3 + Math.random() * 7;
+                
+                star.style.left = `${left}vw`;
+                star.style.top = `${top}vh`;
+                star.style.fontSize = `${size}rem`;
+                star.style.opacity = opacity;
+                star.style.animation = `twinkle ${animationDuration}s infinite alternate`;
+                star.style.position = 'absolute';
+                star.style.color = 'white';
+                star.style.zIndex = '-1';
+                
+                document.body.appendChild(star);
+            }
+            
+            // Add twinkle animation for stars
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes twinkle {
+                    0% { opacity: 0.3; }
+                    100% { opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Update quote based on weather type
+        function updateQuote(weatherType) {
+            const quoteArray = quotes[weatherType] || quotes.sunny;
+            const randomQuote = quoteArray[Math.floor(Math.random() * quoteArray.length)];
+            
+            document.querySelector('.quote').textContent = `"${randomQuote.quote}"`;
+            document.querySelector('.author').textContent = `- ${randomQuote.author}`;
+        }
+
+        // Show loading indicator
+        function showLoading() {
+            loadingEl.style.display = 'block';
+        }
+
+        // Hide loading indicator
+        function hideLoading() {
+            loadingEl.style.display = 'none';
+        }
+
+        // Show error message
+        function showError(message) {
+            errorMessageEl.textContent = message;
+            errorMessageEl.style.display = 'block';
+        }
+
+        // Hide error message
+        function hideError() {
+            errorMessageEl.style.display = 'none';
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
